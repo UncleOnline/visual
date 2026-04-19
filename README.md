@@ -1,36 +1,24 @@
 # visual
 
-An interactive visual guide to how **React**, **Next.js**, **Tailwind CSS**,
-and **TypeScript** stack up — built GEO-ready (Generative Engine Optimization)
-from day 1.
+A growing collection of interactive, visual explainers for hard-to-picture
+concepts, by [UncleOnline](https://github.com/UncleOnline).
 
-A learning sandbox, not a deploy target. You open it, click around, and
-_see_ the concepts instead of just reading about them.
+**Live:** https://uncleonline.github.io/visual
 
-## What's inside
+Each project lives in its own folder under `app/` and renders at its own URL
+segment. The root `/` is a portal that lists them.
 
-- `/` — animated 4-layer stack diagram. Hover a layer to see its role.
-- `/stack/react` — tiny counter demonstrating state and re-render.
-- `/stack/typescript` — inferred types + a "break me" example.
-- `/stack/tailwind` — live utility-class toggler on a preview card.
-- `/stack/nextjs` — **"What the LLM bot sees"** inspector, toggling between
-  SSR and CSR rendering.
-- `/geo` — a self-inspecting checklist of GEO practices, each item showing
-  this site's own implementation, plus an `FAQPage` JSON-LD block.
+## Projects
 
-## GEO features baked in
+| Slug | Title | Status |
+|------|-------|--------|
+| [`/geo-stack`](https://uncleonline.github.io/visual/geo-stack) | The GEO-ready web stack (React · Next.js · Tailwind · TypeScript) | live |
 
-- Server-rendered HTML (React Server Components by default)
-- Per-page metadata via `generateMetadata` (title, description, OG, Twitter,
-  canonical) — helper in `lib/metadata.ts`
-- JSON-LD structured data on every page (`WebSite`, `Article`, `FAQPage`,
-  `BreadcrumbList`) via `components/JsonLd.tsx`
-- `/llms.txt` — plain-text summary for LLM crawlers
-- `/robots.txt` — generated, AI crawlers explicitly allowed
-- `/sitemap.xml` — generated from the route table
-- Semantic HTML, clean heading hierarchy, visible publication dates
+Adding a new explainer = create `app/<slug>/` with its own `page.tsx` (and
+optional `layout.tsx`), then register it in `lib/site.ts` under `projects`.
+The portal, sitemap, and `llms.txt` update accordingly.
 
-## Running it
+## Running locally
 
 ```bash
 npm install
@@ -38,37 +26,58 @@ npm run dev
 # open http://localhost:3000
 ```
 
-Then try these in another terminal to see what crawlers receive:
-
-```bash
-curl -s http://localhost:3000 | grep -E "application/ld\+json|<h1|<meta"
-curl http://localhost:3000/llms.txt
-curl http://localhost:3000/robots.txt
-curl http://localhost:3000/sitemap.xml
-```
-
-Build check:
+Production build (what GitHub Actions runs):
 
 ```bash
 npm run build
-npm run typecheck
+# writes a fully static site to ./out
 ```
+
+## Deployment
+
+- **Host:** GitHub Pages, Project site (`uncleonline.github.io/visual/`).
+- **Workflow:** `.github/workflows/deploy.yml` builds the static export on
+  every push to `main` and publishes `out/` via `actions/deploy-pages`.
+- **One-time setup** in the GitHub repo: *Settings → Pages → Source →
+  GitHub Actions*.
+
+Static export implications:
+- No server-side code at request time — everything is pre-rendered at build
+  time. All GEO signals (JSON-LD, meta tags, sitemap, robots) are still
+  baked into the HTML.
+- `basePath: "/visual"` is applied in production so all internal links
+  resolve under the project-site prefix.
+- `/llms.txt` is served as a static file from `public/llms.txt`.
+- `.nojekyll` prevents GitHub Pages from hiding the `_next/` folder.
+
+## GEO features baked in
+
+- Server-rendered HTML (React Server Components by default)
+- Per-page metadata via `generateMetadata` — helper in `lib/metadata.ts`
+- JSON-LD structured data on every page (`WebSite`, `CollectionPage`,
+  `Article`, `FAQPage`, `BreadcrumbList`) via `components/JsonLd.tsx`
+- `/llms.txt` — plain-text summary for LLM crawlers
+- `/robots.txt` — AI crawlers explicitly allowed
+- `/sitemap.xml` — generated from the route table
+- Semantic HTML, clean heading hierarchy, visible publication dates
 
 ## Project layout
 
 ```
 app/
   layout.tsx              root layout, default metadata, WebSite JSON-LD
-  page.tsx                home + stack diagram
+  page.tsx                portal (lists all projects)
   globals.css             Tailwind v4 (@import + @theme)
-  stack/{react,nextjs,tailwind,typescript}/page.tsx
-  geo/page.tsx            self-inspecting checklist + FAQ JSON-LD
-  llms.txt/route.ts       plain-text LLM summary
   robots.ts               robots via Metadata API
   sitemap.ts              sitemap via Metadata API
+  geo-stack/              one explainer — its own layout + pages
+    layout.tsx
+    page.tsx              overview + stack diagram
+    stack/{react,nextjs,tailwind,typescript}/page.tsx
+    geo/page.tsx          self-inspecting checklist + FAQ JSON-LD
 
 components/
-  Nav.tsx                 top nav
+  Nav.tsx                 top nav (portal + GitHub)
   StackDiagram.tsx        hover-to-focus 4-layer diagram
   BotViewInspector.tsx    human vs LLM-bot view, SSR vs CSR toggle
   TailwindPlayground.tsx  class toggler
@@ -78,10 +87,17 @@ components/
   RevealSource.tsx        <details> disclosure for code snippets
 
 lib/
-  site.ts                 single source of truth for name/url/routes/author
+  site.ts                 project registry + aggregated routes
   metadata.ts             buildMetadata() helper
+
+public/
+  llms.txt                static plain-text site summary
+  .nojekyll               keep Pages from hiding _next/
+
+.github/workflows/
+  deploy.yml              build + publish to Pages on push to main
 ```
 
 ## Stack
 
-Next.js 15 · React 19 · TypeScript 5 (strict) · Tailwind CSS v4
+Next.js 15 · React 19 · TypeScript 5 (strict) · Tailwind CSS v4 · static export

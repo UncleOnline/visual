@@ -8,7 +8,7 @@ export const metadata: Metadata = buildMetadata({
   title: "TypeScript",
   description:
     "TypeScript adds a type system to JavaScript. It catches whole categories of bugs before you run the code — and it makes your editor much smarter.",
-  path: "/stack/typescript",
+  path: "/geo-stack/stack/typescript",
 });
 
 const schema = {

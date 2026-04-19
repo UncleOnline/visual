@@ -9,7 +9,7 @@ export const metadata: Metadata = buildMetadata({
   title: "React",
   description:
     "What React actually does: describe UI as components, keep state local, let React re-render. A tiny counter demonstrates it.",
-  path: "/stack/react",
+  path: "/geo-stack/stack/react",
 });
 
 const schema = {

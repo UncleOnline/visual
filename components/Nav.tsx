@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { routes, site } from "@/lib/site";
+import { site } from "@/lib/site";
 
 export function Nav() {
   return (
@@ -9,21 +9,25 @@ export function Nav() {
         className="mx-auto max-w-5xl flex items-center justify-between px-6 py-3"
       >
         <Link href="/" className="font-semibold tracking-tight text-ink">
-          {site.shortName}<span className="text-accent">/visual</span>
+          {site.shortName}<span className="text-accent">/</span>
         </Link>
         <ul className="flex gap-4 text-sm">
-          {routes
-            .filter((r) => r.path !== "/")
-            .map((r) => (
-              <li key={r.path}>
-                <Link
-                  href={r.path}
-                  className="text-slate-600 hover:text-accent transition-colors"
-                >
-                  {r.title}
-                </Link>
-              </li>
-            ))}
+          <li>
+            <Link
+              href="/geo-stack"
+              className="text-slate-600 hover:text-accent transition-colors"
+            >
+              GEO stack
+            </Link>
+          </li>
+          <li>
+            <a
+              href="https://github.com/UncleOnline/visual"
+              className="text-slate-600 hover:text-accent transition-colors"
+            >
+              GitHub
+            </a>
+          </li>
         </ul>
       </nav>
     </header>

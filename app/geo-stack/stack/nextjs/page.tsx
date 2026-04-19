@@ -8,7 +8,7 @@ export const metadata: Metadata = buildMetadata({
   title: "Next.js",
   description:
     "Next.js is React with routing, server rendering, and a metadata API built in. See exactly what an LLM crawler receives with SSR vs CSR.",
-  path: "/stack/nextjs",
+  path: "/geo-stack/stack/nextjs",
 });
 
 const schema = {

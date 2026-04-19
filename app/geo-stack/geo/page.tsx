@@ -8,7 +8,7 @@ export const metadata: Metadata = buildMetadata({
   title: "GEO checklist",
   description:
     "A self-inspecting checklist of Generative Engine Optimization practices — SSR, JSON-LD, metadata, llms.txt, semantic HTML — showing this site's own implementation.",
-  path: "/geo",
+  path: "/geo-stack/geo",
 });
 
 const faqSchema = {
@@ -63,8 +63,14 @@ const breadcrumbSchema = {
     {
       "@type": "ListItem",
       position: 2,
+      name: "GEO-ready stack",
+      item: `${site.url}/geo-stack`,
+    },
+    {
+      "@type": "ListItem",
+      position: 3,
       name: "GEO checklist",
-      item: `${site.url}/geo`,
+      item: `${site.url}/geo-stack/geo`,
     },
   ],
 };

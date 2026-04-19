@@ -8,7 +8,7 @@ export const metadata: Metadata = buildMetadata({
   title: "Tailwind CSS",
   description:
     "Tailwind gives you styling via small utility classes. Toggle classes on a preview card and watch it restyle live.",
-  path: "/stack/tailwind",
+  path: "/geo-stack/stack/tailwind",
 });
 
 const schema = {

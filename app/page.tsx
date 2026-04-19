@@ -1,112 +1,125 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata } from "@/lib/metadata";
-import { site } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
-import { StackDiagram } from "@/components/StackDiagram";
+import { projects, site } from "@/lib/site";
 
 export const metadata: Metadata = buildMetadata({
   title: "Home",
-  description:
-    "An interactive visual guide to how React, Next.js, Tailwind, and TypeScript stack up — built GEO-ready so LLMs can actually read and cite it.",
+  description: site.description,
   path: "/",
 });
 
-const homeSchema = {
+const portalSchema = {
   "@context": "https://schema.org",
-  "@type": "Article",
-  headline: `${site.name} — a visual intro to the modern web stack`,
+  "@type": "CollectionPage",
+  name: site.name,
   description: site.description,
-  author: { "@type": "Organization", name: site.author },
-  datePublished: site.publishedAt,
-  dateModified: site.publishedAt,
-  mainEntityOfPage: site.url,
+  url: site.url,
+  inLanguage: "en",
+  author: { "@type": "Person", name: site.author },
+  hasPart: projects
+    .filter((p) => p.status === "live")
+    .map((p) => ({
+      "@type": "Article",
+      headline: p.title,
+      description: p.tagline,
+      url: `${site.url}/${p.slug}`,
+    })),
 };
 
-export default function HomePage() {
+export default function Portal() {
   return (
     <article className="prose-tight">
-      <JsonLd data={homeSchema} />
+      <JsonLd data={portalSchema} />
 
-      <header className="mb-8">
+      <header className="mb-10">
         <p className="text-xs uppercase tracking-wider text-accent mb-2">
-          Learning sandbox · published {site.publishedAt}
+          A growing collection · by {site.author}
         </p>
         <h1 className="text-4xl font-bold tracking-tight mb-3">
-          See the stack, not just read about it.
+          Things that are easier to understand when you can see them.
         </h1>
         <p className="text-lg text-slate-600 max-w-2xl">
-          Four layers power most modern sites. Hover a layer below to see its
-          role, then click through to a small demo. Every page on this site is
-          also a worked example of{" "}
-          <Link href="/geo" className="text-accent underline">
-            Generative Engine Optimization
-          </Link>{" "}
-          — the bits that make your pages legible to ChatGPT, Perplexity, and
-          Google&apos;s AI Overview.
+          Each project here takes one concept and turns it into an interactive
+          page — hover, toggle, inspect. Built in the open so the page itself
+          is a worked example.
         </p>
       </header>
 
-      <section aria-labelledby="diagram-heading">
-        <h2 id="diagram-heading" className="sr-only">
-          The stack, layer by layer
+      <section aria-labelledby="projects-heading">
+        <h2 id="projects-heading" className="sr-only">
+          Projects
         </h2>
-        <StackDiagram />
+        <ul className="grid sm:grid-cols-2 gap-4">
+          {projects.map((p) => {
+            const live = p.status === "live";
+            return (
+              <li key={p.slug}>
+                {live ? (
+                  <Link
+                    href={`/${p.slug}`}
+                    className="group block h-full rounded-xl border border-slate-200 bg-white p-5 hover:border-accent hover:shadow-sm transition-all"
+                  >
+                    <ProjectCardBody project={p} />
+                  </Link>
+                ) : (
+                  <div className="block h-full rounded-xl border border-dashed border-slate-200 bg-slate-50 p-5 opacity-70">
+                    <ProjectCardBody project={p} />
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
       <section className="mt-14">
-        <h2>Why each layer matters</h2>
+        <h2>Why &quot;visual&quot;?</h2>
         <p>
-          Think of it as a sandwich. <strong>TypeScript</strong> sits
-          underneath, making sure the pieces fit together. <strong>React</strong>
-          {" "}is how you describe what&apos;s on screen.{" "}
-          <strong>Tailwind</strong> is how it looks. <strong>Next.js</strong> is
-          what ships it to the browser — and, crucially, to the AI bots that
-          now read the web.
+          Some ideas only click once you can see the relationships — which
+          piece calls which, what the user sees vs what the machine sees, how
+          state changes flow. These pages exist for those ideas.
         </p>
         <p>
-          The GEO bits (structured data, server rendering, a clean{" "}
-          <code>llms.txt</code>) aren&apos;t a separate layer — they&apos;re
-          choices you make inside Next.js. That&apos;s why this site demonstrates
-          them in-place, not in a slide deck.
+          The source is on{" "}
+          <a
+            className="text-accent underline"
+            href="https://github.com/UncleOnline/visual"
+          >
+            GitHub
+          </a>
+          , and each project lives in its own folder, so the repo can grow one
+          explainer at a time.
         </p>
-      </section>
-
-      <section className="mt-10">
-        <h2>Suggested order</h2>
-        <ol className="list-decimal pl-5 space-y-1 text-slate-700">
-          <li>
-            <Link className="text-accent hover:underline" href="/stack/react">
-              React
-            </Link>{" "}
-            — a tiny counter, to see state-driven UI.
-          </li>
-          <li>
-            <Link className="text-accent hover:underline" href="/stack/typescript">
-              TypeScript
-            </Link>{" "}
-            — inferred types and a &quot;break me&quot; example.
-          </li>
-          <li>
-            <Link className="text-accent hover:underline" href="/stack/tailwind">
-              Tailwind
-            </Link>{" "}
-            — toggle classes and watch a card restyle live.
-          </li>
-          <li>
-            <Link className="text-accent hover:underline" href="/stack/nextjs">
-              Next.js
-            </Link>{" "}
-            — &quot;what the LLM bot sees&quot; inspector.
-          </li>
-          <li>
-            <Link className="text-accent hover:underline" href="/geo">
-              GEO checklist
-            </Link>{" "}
-            — a self-inspecting page that shows its own GEO wiring.
-          </li>
-        </ol>
       </section>
     </article>
+  );
+}
+
+function ProjectCardBody({ project }: { project: (typeof projects)[number] }) {
+  const live = project.status === "live";
+  return (
+    <>
+      <div className="flex items-center gap-2 mb-2">
+        <span
+          className={`inline-block text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full ${
+            live
+              ? "bg-ok/10 text-ok"
+              : "bg-slate-200 text-slate-500"
+          }`}
+        >
+          {live ? "Live" : "Planned"}
+        </span>
+        <span className="text-xs text-slate-400 font-mono">/{project.slug}</span>
+      </div>
+      <h3 className="text-lg font-semibold mb-1">{project.title}</h3>
+      <p className="text-sm text-slate-600">{project.tagline}</p>
+      {live && (
+        <p className="mt-3 text-sm font-medium text-accent">
+          Open →
+        </p>
+      )}
+    </>
   );
 }
