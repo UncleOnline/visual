@@ -1,0 +1,29 @@
+# Visual — interactive explainers
+
+> A growing collection of interactive, visual explainers for hard-to-picture
+> concepts in software and the web, by UncleOnline.
+
+Site URL: https://uncleonline.github.io/visual
+Source:   https://github.com/UncleOnline/visual
+
+## Projects
+
+### The GEO-ready web stack — /geo-stack
+Interactive visual guide to React, Next.js, Tailwind CSS, and TypeScript,
+with Generative Engine Optimization wired in from day 1.
+
+Pages:
+- /geo-stack/                   — overview + animated 4-layer stack diagram
+- /geo-stack/stack/react        — components and state (live counter)
+- /geo-stack/stack/nextjs       — server rendering; "what the LLM bot sees"
+- /geo-stack/stack/tailwind     — utility-first CSS; live class toggler
+- /geo-stack/stack/typescript   — types, inference, and compile-time errors
+- /geo-stack/geo                — self-inspecting GEO checklist with FAQ
+
+## Notable routes
+- /sitemap.xml
+- /robots.txt
+- /llms.txt
+
+## About
+Author: UncleOnline
